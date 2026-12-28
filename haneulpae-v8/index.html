@@ -111,14 +111,10 @@ button.tile:hover:not(:disabled) { background: none; }
 dialog { background: #fff; color: var(--ink); border: 0; border-radius: 18px; max-width: 480px; width: calc(100% - 32px); padding: 24px; }
 dialog::backdrop { background: #1c203099; }
 #help li { margin-bottom: 6px; } #help ul { padding-left: 20px; }
-.hist { margin: 14px 0; } .hist table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-.hist td, .hist thead th { text-align: center; width: 54px; padding: 7px 0; } .hist thead th { font-size: 14px; font-weight: 500; color: var(--soft); } .hist tbody th { text-align: left; font-weight: 600; } .hist tbody tr { border-top: 1px solid var(--line); }
-.hist .list li { padding: 7px 0; min-height: 0; flex-wrap: nowrap; } .hist .list li > span:last-child { text-align: right; line-height: 1.35; } .hist .list li.final { background: #fff4d6; padding: 9px 10px; }
 .board { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 14px; line-height: 1.35; font-variant-numeric: tabular-nums; }
 .board th, .board td { padding: 1px 3px; text-align: center; font-weight: 400; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .board th { color: var(--soft); }
 .board tr > :first-child { width: 38px; text-align: left; padding-left: 0; } .board thead tr { border-bottom: 1px solid var(--line); } .board b { font-size: 16px; }
 .board .me { color: var(--ink); font-weight: 700; background: var(--wash); } .mine .board { display: none; }
-@media (max-height: 700px) { .board .more { display: none; } }
 @media (max-height: 540px) and (orientation: landscape) { .game > .board { display: none; } .mine .board { display: table; width: auto; flex: 0 1 460px; font-size: 13px; line-height: 1.2; } .mine .board b { font-size: 14px; } .mine .board thead tr { border: 0; } }
 #toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px; padding: 11px 18px; max-width: calc(100% - 32px); font-weight: 600; z-index: 9; }
 #toast:empty { display: none; }
@@ -215,7 +211,7 @@ function home(msg) {
     ${locked ? `<div><label for="pw">입장 비밀번호</label><input id="pw" type="password" maxlength="50" autocomplete="off" value="${esc(store.get('sky-pw') || '')}"></div>` : ''}
     <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
     <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
-    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 16</p></main>`;
+    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 17</p></main>`;
   const enter = async (url, extra) => {
     const name = $('#name').value.trim();
     if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
@@ -345,22 +341,10 @@ function table() {
   tick();
 }
 
-// 방을 유지하는 동안 쌓이는 1등, 꼴등 기록
-function historyHtml() {
-  if (!S.history.length) return '';
-  const T = Object.entries(S.tally).sort(([, a], [, b]) => b.gameFirst - a.gameFirst || b.roundFirst - a.roundFirst || a.roundLast - b.roundLast);
-  const names = (l) => l.map(esc).join(', ');
-  return `<section class="hist"><h2>이 방 기록</h2>
-    <table><thead><tr><th></th><th>우승</th><th>1등</th><th>꼴등</th></tr></thead><tbody>${T.map(([n, t]) => `<tr><th>${esc(n)}</th><td>${t.gameFirst}</td><td>${t.roundFirst}</td><td>${t.roundLast}</td></tr>`).join('')}</tbody></table>
-    <ul class="list">${S.history.slice().reverse().map((h) => `<li class="${h.kind === 'game' ? 'final' : ''}"><span class="soft">${h.game}게임 ${h.kind === 'game' ? '최종' : h.round + '라운드'}</span><span><b>${h.kind === 'game' ? '우승' : '1등'} ${names(h.first)}</b><br><span class="soft">꼴등 ${names(h.last)}</span></span></li>`).join('')}</ul></section>`;
-}
-
 // 게임 화면 위에 늘 보이는 점수표
 function board() {
-  const cell = (f) => S.players.map((p) => `<td class="${p.id === S.me ? 'me' : ''}">${f(p, S.tally[p.name] || { roundFirst: 0, roundLast: 0 })}</td>`).join('');
   return `<table class="board"><thead><tr><th></th>${S.players.map((p) => `<th class="${p.id === S.me ? 'me' : ''}">${esc(p.name)}</th>`).join('')}</tr></thead><tbody>
-    <tr><th>점수</th>${cell((p) => `<b>${p.score}</b>`)}</tr>
-    <tr class="more"><th>1등</th>${cell((p, t) => t.roundFirst)}</tr><tr class="more"><th>꼴등</th>${cell((p, t) => t.roundLast)}</tr></tbody></table>`;
+    <tr><th>점수</th>${S.players.map((p) => `<td class="${p.id === S.me ? 'me' : ''}"><b>${p.score}</b></td>`).join('')}</tr></tbody></table>`;
 }
 
 // 남은 시간 표시
@@ -398,7 +382,6 @@ function result() {
       <span class="num"><b class="${p.score ? '' : 'zero'}">${p.score}</b>점<br><span class="soft">${p.score ? '' : '파산 '}${signed(r.gain)}</span></span>
       <span class="left">${(p.hand || []).slice().sort((a, b) => Rules.power(a) - Rules.power(b)).map((t) => tile(t, '', 'small')).join('')}</span></li>`; }).join('')}</ul>
     ${isHost() ? `<button class="main" id="next">${S.over ? '새 게임 (모두 50점부터)' : '다음 라운드'}</button><button id="back">대기실로</button>` : `<p class="soft">${hostName()}님이 ${S.over ? '새 게임을' : '다음 라운드를'} 시작하면 이어져요.</p>`}
-    ${historyHtml()}
     <button class="link" id="leave">방 나가기</button></main>`;
   if ($('#next')) { $('#next').onclick = () => act('start'); $('#back').onclick = () => act('lobby'); }
   $('#leave').onclick = leave;

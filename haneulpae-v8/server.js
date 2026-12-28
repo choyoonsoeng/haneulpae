@@ -80,8 +80,7 @@ function view(room, me) {
     v: room.v, code: room.code, phase: room.phase, round: room.round, max: room.max,
     host: room.host, me: me.id, hand: me.hand, table: room.table,
     turn: room.phase === 'play' ? room.players[room.turn].id : null,
-    result: room.result, over: room.over,
-    history: room.history.slice(-30), tally: room.tally, limit: room.limit,
+    result: room.result, over: room.over, limit: room.limit,
     left: room.phase === 'play' && room.deadline ? Math.max(0, room.deadline - Date.now()) : null,
     log: room.log.slice(-6),
     players: room.players.map((p) => ({
@@ -127,24 +126,7 @@ function startRound(room) {
 const startClock = (room) => { room.deadline = room.limit ? Date.now() + room.limit * 1000 : 0; };
 const advance = (room) => { room.turn = (room.turn + 1) % room.players.length; startClock(room); };
 
-// 방 기록: 방이 없어질 때까지 게임이 바뀌어도 계속 쌓임
-function keepHistory(room) {
-  const add = (kind, first, last) => {
-    room.history.push({ kind, game: room.game, round: room.round, first: first.map((p) => p.name), last: last.map((p) => p.name) });
-    for (const [key, list] of [[kind + 'First', first], [kind + 'Last', last]]) for (const p of list) {
-      const t = (room.tally[p.name] = room.tally[p.name] || { roundFirst: 0, roundLast: 0, gameFirst: 0, gameLast: 0 });
-      t[key]++;
-    }
-  };
-  const pick = (value, best) => { const v = best(...room.players.map(value)); return room.players.filter((p) => value(p) === v); };
-  const left = (p) => R.penalty(p.hand), score = (p) => p.score;
-  add('round', pick(left, Math.min), pick(left, Math.max));
-  if (room.over) add('game', pick(score, Math.max), pick(score, Math.min));
-  room.history = room.history.slice(-200);
-}
-
 function resetGame(room) {
-  room.game++;
   room.over = false;
   room.round = 0;
   room.players.forEach((p) => (p.score = START_SCORE));
@@ -182,7 +164,6 @@ function play(room, p, tiles) {
   room.phase = 'result';
   room.over = room.players.some((q) => q.score === 0);
   say(room, `${p.name}님이 타일을 모두 털었어요!`);
-  keepHistory(room);
 }
 
 function pass(room, p) {
@@ -377,7 +358,7 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/create') {
         need(rooms.size < 500, '방이 너무 많아요. 잠시 뒤에 다시 해주세요.');
         const p = makePlayer(name);
-        const room = { code: newCode(), v: 1, phase: 'lobby', round: 0, max: 9, host: p.id, players: [p], turn: 0, table: null, result: null, over: false, game: 1, history: [], tally: {}, limit: 30, deadline: 0, log: [], waiting: [], touched: Date.now() };
+        const room = { code: newCode(), v: 1, phase: 'lobby', round: 0, max: 9, host: p.id, players: [p], turn: 0, table: null, result: null, over: false, limit: 30, deadline: 0, log: [], waiting: [], touched: Date.now() };
         rooms.set(room.code, room);
         return send(res, 200, { code: room.code, token: p.token });
       }
