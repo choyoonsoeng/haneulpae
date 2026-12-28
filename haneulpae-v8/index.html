@@ -111,6 +111,9 @@ button.tile:hover:not(:disabled) { background: none; }
 dialog { background: #fff; color: var(--ink); border: 0; border-radius: 18px; max-width: 480px; width: calc(100% - 32px); padding: 24px; }
 dialog::backdrop { background: #1c203099; }
 #help li { margin-bottom: 6px; } #help ul { padding-left: 20px; }
+.hist { margin: 14px 0; } .hist table { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
+.hist td, .hist thead th { text-align: center; width: 54px; padding: 7px 0; } .hist thead th { font-size: 14px; font-weight: 500; color: var(--soft); } .hist tbody th { text-align: left; font-weight: 600; } .hist tbody tr { border-top: 1px solid var(--line); }
+.hist .list li { padding: 7px 0; min-height: 0; flex-wrap: nowrap; } .hist .list li > span:last-child { text-align: right; line-height: 1.35; } .hist .list li.final { background: #fff4d6; padding: 9px 10px; }
 .seg.three { grid-template-columns: repeat(3, 1fr); }
 .hello { display: flex; justify-content: space-between; align-items: center; min-height: 58px; border-bottom: 1px solid var(--line); font-size: 18px; }
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .stats div { background: var(--wash); border-radius: 14px; padding: 14px; display: grid; font-size: 14px; }
@@ -167,6 +170,7 @@ dialog::backdrop { background: #1c203099; }
   <h2 id="scoreTitle">점수판</h2>
   <ul class="list" id="scoreList"></ul>
   <p class="soft" style="margin:14px 0">점수는 라운드가 끝날 때 바뀌어요. 0점이 되면 파산이에요.</p>
+  <div id="scoreHist"></div>
   <button class="main" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
 <script src="rules.js"></script>
@@ -208,7 +212,7 @@ const signed = (n) => (n > 0 ? '+' : '') + n;
 const user = () => { try { return JSON.parse(store.get('sky-user')); } catch { return null; } };
 const roomCode = () => new URLSearchParams(location.search).get('room') || '';
 const LOGO = `<div><div class="hero">${[15, 30, 53, 8].map((t) => tile(t)).join('')}</div><h1 class="logo">하늘패</h1></div>`;
-const VERSION = '<p class="soft" style="text-align:center;font-size:14px">버전 10</p>';
+const VERSION = '<p class="soft" style="text-align:center;font-size:14px">버전 11</p>';
 function signedOut(e) {
   if (e.status !== 401) return toast(e.message);
   store.set('sky-user', null);
@@ -396,17 +400,28 @@ function table() {
   }));
   $('#sort').onclick = () => { sortBy = sortBy === 'num' ? 'suit' : 'num'; table(); };
   $('#leave').onclick = leave;
-  $('#score').onclick = () => { fillScores(); scores.showModal(); };
+  $('#score').onclick = () => { fillScores(); scores.showModal(); scores.scrollTop = 0; };
   $('#pass').onclick = () => act('pass');
   $('#play').onclick = () => act('play', { tiles: [...picked] });
   check();
   tick();
 }
 
+// 방을 유지하는 동안 쌓이는 1등, 꼴등 기록
+function historyHtml() {
+  if (!S.history.length) return '';
+  const T = Object.entries(S.tally).sort(([, a], [, b]) => b.gameFirst - a.gameFirst || b.roundFirst - a.roundFirst || a.roundLast - b.roundLast);
+  const names = (l) => l.map(esc).join(', ');
+  return `<section class="hist"><h2>이 방 기록</h2>
+    <table><thead><tr><th></th><th>우승</th><th>1등</th><th>꼴등</th></tr></thead><tbody>${T.map(([n, t]) => `<tr><th>${esc(n)}</th><td>${t.gameFirst}</td><td>${t.roundFirst}</td><td>${t.roundLast}</td></tr>`).join('')}</tbody></table>
+    <ul class="list">${S.history.slice().reverse().map((h) => `<li class="${h.kind === 'game' ? 'final' : ''}"><span class="soft">${h.game}게임 ${h.kind === 'game' ? '최종' : h.round + '라운드'}</span><span><b>${h.kind === 'game' ? '우승' : '1등'} ${names(h.first)}</b><br><span class="soft">꼴등 ${names(h.last)}</span></span></li>`).join('')}</ul></section>`;
+}
+
 // 게임 중 점수판
 function fillScores() {
   const rows = S.players.slice().sort((a, b) => b.score - a.score);
   $('#scoreList').innerHTML = rows.map((p) => `<li><span class="who"><b class="place">${1 + rows.filter((q) => q.score > p.score).length}</b><span>${esc(p.name)}${p.id === S.me ? ' (나)' : ''}<br><span class="soft">${p.count}장 남음</span></span></span><b class="big">${p.score}점</b></li>`).join('');
+  $('#scoreHist').innerHTML = historyHtml();
   $('#scoreTitle').textContent = `${S.round}라운드 점수판`;
 }
 
@@ -440,11 +455,12 @@ function result() {
   const broke = S.players.filter((p) => p.score === 0).map((p) => esc(p.name)).join(', ');
   const best = rows.filter((r) => P(r.id).score === P(rows[0].id).score).map((r) => esc(P(r.id).name)).join(', ');
   $('#app').innerHTML = `<main class="res">
-    <div><p class="soft">${S.over ? `${broke}님 파산! ${S.round}라운드 만에 게임이 끝났어요` : `${S.round}라운드 결과`}${S.ranked ? '' : '. 컴퓨터하고만 한 판은 기록되지 않아요'}</p><h1>${S.over ? `최종 우승 ${best}님!` : `${esc(P(S.result.winner).name)}님 승리!`}</h1></div>
+    <div><p class="soft">${S.over ? `${broke}님 파산! ${S.round}라운드 만에 게임이 끝났어요` : `${S.round}라운드 결과`}${S.ranked ? '' : '. 컴퓨터하고만 한 판은 내 승률에 안 들어가요'}</p><h1>${S.over ? `최종 우승 ${best}님!` : `${esc(P(S.result.winner).name)}님 승리!`}</h1></div>
     <ul class="list">${rows.map((r) => { const p = P(r.id); return `<li><span class="who">${face(p)}<span><b>${esc(p.name)}</b>${r.id === S.me ? ' (나)' : ''}<br><span class="soft">${r.left ? `${r.left}장 남음${r.twos ? `, 2가 ${r.twos}개라 ${r.counted}장으로 계산` : ''}` : '모두 털었어요'}</span></span></span>
       <span class="num"><b class="${p.score ? '' : 'zero'}">${p.score}</b>점<br><span class="soft">${p.score ? '' : '파산 '}${signed(r.gain)}</span></span>
       <span class="left">${(p.hand || []).slice().sort((a, b) => Rules.power(a) - Rules.power(b)).map((t) => tile(t, '', 'small')).join('')}</span></li>`; }).join('')}</ul>
     ${isHost() ? `<button class="main" id="next">${S.over ? '새 게임 (모두 50점부터)' : '다음 라운드'}</button><button id="back">대기실로</button>` : `<p class="soft">${hostName()}님이 ${S.over ? '새 게임을' : '다음 라운드를'} 시작하면 이어져요.</p>`}
+    ${historyHtml()}
     <button class="link" id="leave">방 나가기</button></main>`;
   if ($('#next')) { $('#next').onclick = () => act('start'); $('#back').onclick = () => act('lobby'); }
   $('#leave').onclick = leave;
