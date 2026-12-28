@@ -1,10 +1,12 @@
-// 하늘패 서버. 추가 설치 없이 Node.js만 있으면 됩니다: node server.js
+// 하늘패 서버. 내 PC에서는 Node.js만 있으면 됩니다: node server.js
+// 회원 기록을 오래 보관하려면 DATABASE_URL에 Postgres 주소를 넣습니다.
 const http = require('http');
 const fs = require('fs');
 const os = require('os');
 const path = require('path');
 const crypto = require('crypto');
 const R = require('./rules.js');
+const accounts = require('./accounts.js');
 
 const PORT = process.env.PORT || 3000;
 const BOT_DELAY = +process.env.BOT_DELAY || 1100; // 컴퓨터가 생각하는 시간
@@ -39,8 +41,9 @@ function newCode() {
   return c;
 }
 
-function makePlayer(name, bot) {
+function makePlayer(name, bot, user) {
   return {
+    user: user ? user.id : null,
     id: crypto.randomBytes(4).toString('hex'),
     token: crypto.randomBytes(16).toString('hex'),
     name, bot: !!bot, hand: [], score: START_SCORE, passed: false, polls: 0, seen: Date.now(),
@@ -70,7 +73,7 @@ function view(room, me) {
     v: room.v, code: room.code, phase: room.phase, round: room.round, max: room.max,
     host: room.host, me: me.id, hand: me.hand, table: room.table,
     turn: room.phase === 'play' ? room.players[room.turn].id : null,
-    result: room.result, over: room.over, limit: room.limit,
+    result: room.result, over: room.over, ranked: ranked(room), limit: room.limit,
     left: room.phase === 'play' && room.deadline ? Math.max(0, room.deadline - Date.now()) : null,
     log: room.log.slice(-6),
     players: room.players.map((p) => ({
@@ -116,6 +119,21 @@ function startRound(room) {
 const startClock = (room) => { room.deadline = room.limit ? Date.now() + room.limit * 1000 : 0; };
 const advance = (room) => { room.turn = (room.turn + 1) % room.players.length; startClock(room); };
 
+// 사람이 두 명 이상 함께한 판만 기록
+const ranked = (room) => room.players.filter((p) => !p.bot || p.quit).length >= 2;
+
+function saveRecords(room, winner) {
+  if (!ranked(room)) return;
+  const members = room.players.filter((p) => p.user);
+  accounts.save('addRound', members.map((p) => ({ user: p.user, won: p === winner && !p.quit })));
+  if (!room.over) return;
+  const place = (p) => 1 + room.players.filter((q) => q.score > p.score).length;
+  accounts.save('addGame', members.map((p) => ({
+    user: p.user, place: p.quit ? room.players.length : place(p), players: room.players.length, score: p.score, rounds: room.round,
+    others: room.players.filter((q) => q !== p).map((q) => q.name).join(', '),
+  })));
+}
+
 function resetGame(room) {
   room.over = false;
   room.round = 0;
@@ -154,6 +172,7 @@ function play(room, p, tiles) {
   room.phase = 'result';
   room.over = room.players.some((q) => q.score === 0);
   say(room, `${p.name}님이 타일을 모두 털었어요!`);
+  saveRecords(room, p);
 }
 
 function pass(room, p) {
@@ -192,7 +211,7 @@ function schedule(room) {
 
 function removePlayer(room, p) {
   if (room.phase === 'play') {
-    p.bot = true; // 게임 중에 나가면 컴퓨터가 이어받음
+    p.bot = p.quit = true; // 게임 중에 나가면 컴퓨터가 이어받음
     p.token = '';
     say(room, `${p.name}님이 나가서 컴퓨터가 대신해요.`);
   } else {
@@ -321,11 +340,22 @@ const server = http.createServer(async (req, res) => {
         act(room, me, b);
         return send(res, 200, { ok: true });
       }
-      const name = cleanName(b.name);
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+      if (url.pathname === '/api/signup') return send(res, 200, await accounts.signup(cleanName(b.name), String(b.password || ''), ip, need));
+      if (url.pathname === '/api/login') return send(res, 200, await accounts.login(cleanName(b.name), String(b.password || ''), ip, need));
+      if (url.pathname === '/api/logout') { await accounts.logout(b.auth); return send(res, 200, { ok: true }); }
+      const user = await accounts.user(b.auth);
+      if (url.pathname === '/api/record') {
+        if (!user) return send(res, 401, { error: '다시 로그인해 주세요.' });
+        return send(res, 200, { name: user.name, durable: accounts.durable, ...(await accounts.record(user.id)) });
+      }
+      if (b.auth && !user) return send(res, 401, { error: '다시 로그인해 주세요.' });
+      const name = user ? user.name : cleanName(b.name);
       need(name, '닉네임을 적어주세요.');
+      need(user || !(await accounts.taken(name)), '회원이 쓰는 닉네임이에요. 로그인하거나 다른 이름을 적어주세요.');
       if (url.pathname === '/api/create') {
         need(rooms.size < 500, '방이 너무 많아요. 잠시 뒤에 다시 해주세요.');
-        const p = makePlayer(name);
+        const p = makePlayer(name, false, user);
         const room = { code: newCode(), v: 1, phase: 'lobby', round: 0, max: 9, host: p.id, players: [p], turn: 0, table: null, result: null, over: false, limit: 30, deadline: 0, log: [], waiting: [], touched: Date.now() };
         rooms.set(room.code, room);
         return send(res, 200, { code: room.code, token: p.token });
@@ -333,9 +363,11 @@ const server = http.createServer(async (req, res) => {
       if (url.pathname === '/api/join') {
         const room = rooms.get(String(b.code || '').trim().toUpperCase());
         need(room, '그 코드의 방이 없어요. 코드를 다시 확인해 주세요.');
+        const mine = user && room.players.find((q) => q.user === user.id && !q.bot);
+        if (mine) return send(res, 200, { code: room.code, token: mine.token }); // 다른 기기에서 다시 들어온 경우
         need(room.phase === 'lobby', '게임이 진행 중이에요. 방장이 대기실로 돌아오면 들어올 수 있어요.');
         need(room.players.length < 5, '방이 꽉 찼어요. (최대 5명)');
-        const p = makePlayer(uniqueName(room, name));
+        const p = makePlayer(uniqueName(room, name), false, user);
         room.players.push(p);
         changed(room);
         return send(res, 200, { code: room.code, token: p.token });
@@ -361,6 +393,13 @@ server.on('error', (e) => {
   console.error(e.code === 'EADDRINUSE' ? `이미 게임이 켜져 있어요. http://localhost:${PORT} 로 접속해 보세요.` : e);
   process.exit(1);
 });
+
+(async function connect() {
+  try { await accounts.init(); if (accounts.durable) console.log('기록 데이터베이스에 연결됐어요.'); } catch (e) {
+    console.error('데이터베이스에 연결하지 못했어요. DATABASE_URL을 확인해 주세요:', e.message);
+    setTimeout(connect, 15000).unref();
+  }
+})();
 
 server.listen(PORT, '0.0.0.0', () => {
   console.log('\n하늘패가 켜졌어요. 이 창을 닫으면 게임이 꺼져요.\n');

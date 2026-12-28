@@ -110,7 +110,12 @@ button.tile:hover:not(:disabled) { background: none; }
 .res .left:empty { display: none; }
 dialog { background: #fff; color: var(--ink); border: 0; border-radius: 18px; max-width: 480px; width: calc(100% - 32px); padding: 24px; }
 dialog::backdrop { background: #1c203099; }
-dialog li { margin-bottom: 6px; } dialog ul { padding-left: 20px; }
+#help li { margin-bottom: 6px; } #help ul { padding-left: 20px; }
+.seg.three { grid-template-columns: repeat(3, 1fr); }
+.hello { display: flex; justify-content: space-between; align-items: center; min-height: 58px; border-bottom: 1px solid var(--line); font-size: 18px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; } .stats div { background: var(--wash); border-radius: 14px; padding: 14px; display: grid; font-size: 14px; }
+.stats b { font-size: 34px; line-height: 1.25; } .num2 { text-align: right; flex: none; }
+.place { width: 28px; text-align: center; font-size: 18px; } .big { font-size: 22px; flex: none; }
 #toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px; padding: 11px 18px; max-width: calc(100% - 32px); font-weight: 600; z-index: 9; }
 #toast:empty { display: none; }
 @media (max-width: 699px) and (orientation: portrait) { .felt.four { --face: 44px; --r: 37px; --cw: 17px; --sy: 42%; } .felt.four .av { padding: 4px; } }
@@ -158,6 +163,12 @@ dialog li { margin-bottom: 6px; } dialog ul { padding-left: 20px; }
   </ul>
   <button class="main" onclick="this.closest('dialog').close()">닫기</button>
 </dialog>
+<dialog id="scores">
+  <h2 id="scoreTitle">점수판</h2>
+  <ul class="list" id="scoreList"></ul>
+  <p class="soft" style="margin:14px 0">점수는 라운드가 끝날 때 바뀌어요. 0점이 되면 파산이에요.</p>
+  <button class="main" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
 <script src="rules.js"></script>
 <script>
 const $ = (s) => document.querySelector(s);
@@ -166,6 +177,7 @@ const store = {
   get(k) { try { return localStorage.getItem(k); } catch { return null; } },
   set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
 };
+const help = $('#help'), scores = $('#scores');
 let S = null, me = null, picked = new Set(), sortBy = 'num', busy = false, session = 0, wasTurn = false;
 
 let toastTimer;
@@ -176,7 +188,7 @@ async function post(url, body) {
   try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
   catch { throw new Error('서버에 연결할 수 없어요.'); }
   const d = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(d.error || '문제가 생겼어요.');
+  if (!r.ok) throw Object.assign(new Error(d.error || '문제가 생겼어요.'), { status: r.status });
   return d;
 }
 async function act(type, extra) {
@@ -193,26 +205,85 @@ const tile = (t, attrs, cls) => {
 };
 const signed = (n) => (n > 0 ? '+' : '') + n;
 
+const user = () => { try { return JSON.parse(store.get('sky-user')); } catch { return null; } };
+const roomCode = () => new URLSearchParams(location.search).get('room') || '';
+const LOGO = `<div><div class="hero">${[15, 30, 53, 8].map((t) => tile(t)).join('')}</div><h1 class="logo">하늘패</h1></div>`;
+const VERSION = '<p class="soft" style="text-align:center;font-size:14px">버전 10</p>';
+function signedOut(e) {
+  if (e.status !== 401) return toast(e.message);
+  store.set('sky-user', null);
+  login(e.message);
+}
+
 function home(msg) {
   S = null; me = null; session++; store.set('sky-session', null);
+  scores.close();
   document.title = '하늘패';
-  const code = new URLSearchParams(location.search).get('room') || '';
-  $('#app').innerHTML = `<main class="narrow">
-    <div><div class="hero">${[15, 30, 53, 8].map((t) => tile(t)).join('')}</div><h1 class="logo">하늘패</h1>
-    <p class="soft" style="margin-top:10px">친구들끼리 방을 만들어 하는 타일 털기 게임. 3~5명</p></div>
-    <div><label for="name">닉네임</label><input id="name" maxlength="10" autocomplete="nickname" value="${esc(store.get('sky-name') || '')}"></div>
-    <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
-    <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
-    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 9</p></main>`;
-  const enter = async (url, extra) => {
-    const name = $('#name').value.trim();
+  user() ? lounge(msg) : login(msg);
+}
+
+// 로그인하지 않았을 때 첫 화면
+function login(msg, mode = 'login') {
+  const join = mode === 'signup', guest = mode === 'guest';
+  $('#app').innerHTML = `<main class="narrow">${LOGO}
+    <div class="seg three">${[['login', '로그인'], ['signup', '가입하기'], ['guest', '손님']].map(([m, t]) => `<button data-mode="${m}" aria-pressed="${m === mode}">${t}</button>`).join('')}</div>
+    <form class="stack" id="loginForm">
+      <div><label for="name">닉네임</label><input id="name" maxlength="10" autocomplete="username" value="${esc(store.get('sky-name') || '')}"></div>
+      ${guest ? '<p class="soft">손님으로 하면 승률과 기록이 남지 않아요.</p>' : `<div><label for="pw">비밀번호</label><input id="pw" type="password" maxlength="100" autocomplete="${join ? 'new-password' : 'current-password'}"></div>`}
+      ${join ? '<p class="soft">6글자 이상. 다른 곳에서 쓰는 비밀번호는 쓰지 마세요. 잊어버리면 찾을 수 없으니 적어두세요.</p>' : ''}
+      <button class="main">${join ? '가입하고 시작' : guest ? '손님으로 시작' : '로그인'}</button></form>
+    <button class="link" onclick="help.showModal()">게임 방법</button>${VERSION}</main>`;
+  document.querySelectorAll('[data-mode]').forEach((b) => (b.onclick = () => { store.set('sky-name', $('#name').value.trim()); login('', b.dataset.mode); }));
+  $('#loginForm').onsubmit = async (e) => {
+    e.preventDefault();
+    const name = $('#name').value.trim(), btn = $('#loginForm .main');
     if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
     store.set('sky-name', name);
-    try { begin(await post(url, { name, ...extra })); } catch (e) { toast(e.message); }
+    if (guest) { store.set('sky-user', JSON.stringify({ name })); return lounge(); }
+    btn.disabled = true;
+    try { store.set('sky-user', JSON.stringify(await post(join ? '/api/signup' : '/api/login', { name, password: $('#pw').value }))); lounge(join ? '가입했어요. 환영해요!' : ''); }
+    catch (err) { toast(err.message); btn.disabled = false; }
+  };
+  if (msg) toast(msg);
+}
+
+// 방 만들기, 들어가기
+function lounge(msg) {
+  const u = user(), code = roomCode();
+  $('#app').innerHTML = `<main class="narrow">${LOGO}
+    <div class="list"><div class="hello"><span><b>${esc(u.name)}</b>님${u.auth ? '' : ' <span class="soft">손님</span>'}</span><button class="link" id="out">${u.auth ? '로그아웃' : '로그인하기'}</button></div></div>
+    ${u.auth ? '<button id="rec">내 기록 보기</button>' : ''}
+    <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
+    <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
+    <button class="link" onclick="help.showModal()">게임 방법</button>${VERSION}</main>`;
+  const enter = async (url, extra) => {
+    try { begin(await post(url, { name: u.name, auth: u.auth, ...extra })); } catch (e) { signedOut(e); }
   };
   $('#make').onclick = () => enter('/api/create');
   $('#joinForm').onsubmit = (e) => { e.preventDefault(); enter('/api/join', { code: $('#code').value }); };
+  $('#out').onclick = () => { if (u.auth) post('/api/logout', { auth: u.auth }).catch(() => {}); store.set('sky-user', null); login(); };
+  if (u.auth) $('#rec').onclick = record;
   if (msg) toast(msg);
+}
+
+async function record() {
+  let d;
+  try { d = await post('/api/record', { auth: user().auth }); } catch (e) { return signedOut(e); }
+  const rate = (w, n) => (n ? Math.round((w / n) * 100) + '%' : '-');
+  const day = (t) => { const x = new Date(t); return `${x.getMonth() + 1}월 ${x.getDate()}일`; };
+  $('#app').innerHTML = `<main class="narrow">
+    <h1>${esc(d.name)}님의 기록</h1>
+    ${d.durable ? '' : '<p class="soft">아직 임시 저장이에요. 서버가 다시 켜지면 기록이 지워질 수 있어요.</p>'}
+    <div class="stats">
+      <div><span class="soft">게임 승률</span><b>${rate(d.gameWins, d.games)}</b><span class="soft">${d.games}게임 중 ${d.gameWins}번 우승</span></div>
+      <div><span class="soft">라운드 승률</span><b>${rate(d.roundWins, d.rounds)}</b><span class="soft">${d.rounds}라운드 중 ${d.roundWins}번 승리</span></div></div>
+    <div><h2>최근 게임${d.best === null ? '' : ` <span class="soft" style="font-weight:400;font-size:15px">최고 ${d.best}점</span>`}</h2>
+    ${d.recent.length ? `<ul class="list">${d.recent.map((g) => `<li><span><b>${g.place === 1 ? '우승' : g.place + '등'}</b> <span class="soft">${g.players}명 중</span><br><span class="soft">${day(g.at)}, ${esc(g.others)}</span></span><span class="num2"><b>${g.score}점</b><br><span class="soft">${g.rounds}라운드</span></span></li>`).join('')}</ul>`
+      : '<p class="soft">아직 끝까지 한 게임이 없어요. 누군가 파산하면 한 게임으로 기록돼요.</p>'}</div>
+    <p class="soft">사람이 두 명 이상 함께한 판만 기록돼요. 게임 중에 나가면 꼴찌로 기록돼요.</p>
+    <button id="back">돌아가기</button></main>`;
+  $('#back').onclick = () => lounge();
+  scrollTo(0, 0);
 }
 
 function begin(d) {
@@ -248,6 +319,7 @@ function render() {
   if (mine && !wasTurn && navigator.vibrate) try { navigator.vibrate(120); } catch {}
   wasTurn = mine;
   ({ lobby, play: table, result })[S.phase]();
+  if (scores.open) S.phase === 'play' ? fillScores() : scores.close();
 }
 const isHost = () => S.host === S.me;
 const hostName = () => esc((S.players.find((p) => p.id === S.host) || {}).name || '');
@@ -300,13 +372,13 @@ function table() {
   shown = key;
   const hand = S.hand.slice().sort((a, b) => sortBy === 'num' ? Rules.power(a) - Rules.power(b) : Rules.suit(a) - Rules.suit(b) || Rules.power(a) - Rules.power(b));
   $('#app').innerHTML = `<main class="game">
-    <div class="bar"><span><b>${S.round}라운드</b> <span class="soft">${S.code}</span></span><span><button class="link" onclick="help.showModal()">게임 방법</button><button class="link" id="leave">나가기</button></span></div>
+    <div class="bar"><span><b>${S.round}라운드</b> <span class="soft">${S.code}</span></span><span><button class="link" id="score">점수판</button><button class="link" onclick="help.showModal()">게임 방법</button><button class="link" id="leave">나가기</button></span></div>
     <div class="felt ${others.length === 4 ? 'four' : ''}">${others.map((p, k) => {
       const [side, x, y, dir] = SEATS[others.length][k];
       return `<div class="seat ${side} ${p.id === S.turn ? 'turn' : ''} ${p.online ? '' : 'off'}" style="left:${x};top:${y}">
       <div class="fan" aria-hidden="true">${fan(p.count, dir)}</div>
       <div class="face">${face(p, p.id === S.turn ? 'tick' : '')}<span class="ct ${p.count < 4 ? 'low' : ''}" aria-label="남은 타일 ${p.count}장">${p.count}</span></div>
-      <div class="tag"><div class="nm">${esc(p.name)}</div><div class="st">${!p.online ? '연결 끊김' : p.id === S.turn ? '생각 중' : p.passed ? '패스' : p.score + '점'}</div></div></div>`; }).join('')}
+      <div class="tag"><div class="nm">${esc(p.name)}</div><div class="st">${p.score}점${!p.online ? ' 끊김' : p.id === S.turn ? ' 차례' : p.passed ? ' 패스' : ''}</div></div></div>`; }).join('')}
       <div class="mid ${fresh ? 'new' : ''}">${T ? `<div class="tiles">${T.tiles.map((t) => tile(t)).join('')}</div><p>${T.by === S.me ? '내가' : esc(by.name) + '님이'} 낸 <b>${T.combo.name}</b></p>`
       : `<p style="font-size:19px;font-weight:700">${mine ? '아무 조합이나 내세요' : esc(turnP.name) + '님이 새로 시작할 차례예요'}</p>`}
       <p class="log">${esc(S.log[S.log.length - 1] || '')}</p></div></div>
@@ -324,10 +396,18 @@ function table() {
   }));
   $('#sort').onclick = () => { sortBy = sortBy === 'num' ? 'suit' : 'num'; table(); };
   $('#leave').onclick = leave;
+  $('#score').onclick = () => { fillScores(); scores.showModal(); };
   $('#pass').onclick = () => act('pass');
   $('#play').onclick = () => act('play', { tiles: [...picked] });
   check();
   tick();
+}
+
+// 게임 중 점수판
+function fillScores() {
+  const rows = S.players.slice().sort((a, b) => b.score - a.score);
+  $('#scoreList').innerHTML = rows.map((p) => `<li><span class="who"><b class="place">${1 + rows.filter((q) => q.score > p.score).length}</b><span>${esc(p.name)}${p.id === S.me ? ' (나)' : ''}<br><span class="soft">${p.count}장 남음</span></span></span><b class="big">${p.score}점</b></li>`).join('');
+  $('#scoreTitle').textContent = `${S.round}라운드 점수판`;
 }
 
 // 남은 시간 표시
@@ -360,7 +440,7 @@ function result() {
   const broke = S.players.filter((p) => p.score === 0).map((p) => esc(p.name)).join(', ');
   const best = rows.filter((r) => P(r.id).score === P(rows[0].id).score).map((r) => esc(P(r.id).name)).join(', ');
   $('#app').innerHTML = `<main class="res">
-    <div><p class="soft">${S.over ? `${broke}님 파산! ${S.round}라운드 만에 게임이 끝났어요` : `${S.round}라운드 결과`}</p><h1>${S.over ? `최종 우승 ${best}님!` : `${esc(P(S.result.winner).name)}님 승리!`}</h1></div>
+    <div><p class="soft">${S.over ? `${broke}님 파산! ${S.round}라운드 만에 게임이 끝났어요` : `${S.round}라운드 결과`}${S.ranked ? '' : '. 컴퓨터하고만 한 판은 기록되지 않아요'}</p><h1>${S.over ? `최종 우승 ${best}님!` : `${esc(P(S.result.winner).name)}님 승리!`}</h1></div>
     <ul class="list">${rows.map((r) => { const p = P(r.id); return `<li><span class="who">${face(p)}<span><b>${esc(p.name)}</b>${r.id === S.me ? ' (나)' : ''}<br><span class="soft">${r.left ? `${r.left}장 남음${r.twos ? `, 2가 ${r.twos}개라 ${r.counted}장으로 계산` : ''}` : '모두 털었어요'}</span></span></span>
       <span class="num"><b class="${p.score ? '' : 'zero'}">${p.score}</b>점<br><span class="soft">${p.score ? '' : '파산 '}${signed(r.gain)}</span></span>
       <span class="left">${(p.hand || []).slice().sort((a, b) => Rules.power(a) - Rules.power(b)).map((t) => tile(t, '', 'small')).join('')}</span></li>`; }).join('')}</ul>
@@ -370,7 +450,6 @@ function result() {
   $('#leave').onclick = leave;
 }
 
-const help = $('#help');
 (function boot() {
   let saved = null;
   try { saved = JSON.parse(store.get('sky-session')); } catch {}
