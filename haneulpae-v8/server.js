@@ -14,8 +14,12 @@ const START_SCORE = 50; // 시작 점수. 0점이 되면 파산하고 게임 끝
 const POLL_HOLD = 20000;
 const ROOM_TTL = 3 * 60 * 60 * 1000;
 
-// 입장 비밀번호. 코드에 적지 말고 환경변수 GAME_PASSWORD에 넣습니다. 비어 있으면 누구나 입장
-const PASSWORD = (process.env.GAME_PASSWORD || '').trim();
+// 입장 비밀번호. 환경변수 GAME_PASSWORD가 있으면 그것을, 없으면 아래 암호화된 기본 비밀번호를 씁니다.
+const DEFAULT_PASSWORD = '5a11e759afcb748d3cb5526cb580e9aa:9f24e50f278eb69dc9aa5301cc653a7b3380c36c7856ab3dc09908994db6b0e5'; // scrypt (소금:결과)
+const [SALT, KEY] = process.env.GAME_PASSWORD
+  ? ((salt) => [salt, crypto.scryptSync(process.env.GAME_PASSWORD.trim(), salt, 32)])(crypto.randomBytes(16))
+  : DEFAULT_PASSWORD.split(':').map((h) => Buffer.from(h, 'hex'));
+let known = ''; // 한 번 맞은 비밀번호는 다시 계산하지 않음
 const wrong = new Map(); // 접속한 곳별로 틀린 횟수
 
 const rooms = new Map();
@@ -269,12 +273,14 @@ function act(room, me, b) {
 }
 
 function checkPassword(req, given) {
-  if (!PASSWORD) return;
   const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
   const w = wrong.get(ip);
   need(!w || w.n < 15 || Date.now() > w.until, '비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해주세요.');
-  const sha = (s) => crypto.createHash('sha256').update(s).digest();
-  if (crypto.timingSafeEqual(sha(String(given || '').trim()), sha(PASSWORD))) return void wrong.delete(ip);
+  const text = String(given || '').trim().slice(0, 50);
+  if (text && (text === known || crypto.timingSafeEqual(crypto.scryptSync(text, SALT, 32), KEY))) {
+    known = text;
+    return void wrong.delete(ip);
+  }
   if (wrong.size > 5000) wrong.clear();
   wrong.set(ip, { n: w && Date.now() < w.until ? w.n + 1 : 1, until: Date.now() + 10 * 60000 });
   throw new Bad(given ? '입장 비밀번호가 맞지 않아요.' : '입장 비밀번호를 적어주세요.');
@@ -346,7 +352,7 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'Content-Type': type + '; charset=utf-8', 'Cache-Control': 'no-cache' });
       return res.end(fs.readFileSync(path.join(__dirname, file)));
     }
-    if (req.method === 'GET' && url.pathname === '/api/info') return send(res, 200, { locked: !!PASSWORD });
+    if (req.method === 'GET' && url.pathname === '/api/info') return send(res, 200, { locked: true });
     if (req.method === 'GET' && url.pathname === '/api/state') return poll(req, res, url.searchParams);
     if (req.method === 'POST' && url.pathname.startsWith('/api/')) {
       const b = await readBody(req);
