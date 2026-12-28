@@ -1,0 +1,382 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="only light">
+<title>하늘패</title>
+<style>
+@font-face { font-family: Pae; src: url(data:font/woff2;base64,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); unicode-range: U+B298, U+D328, U+D558; }
+@font-face { font-family: Pae; src: url(data:font/woff2;base64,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); unicode-range: U+30, U+31, U+32, U+33, U+34, U+35, U+36, U+37, U+38, U+39; }
+:root {
+  color-scheme: only light;
+  --bg: #ffffff; --ink: #1c2030; --soft: #636a7e; --line: #dfe2ea; --wash: #f4f5f9; --red: #c93a28; --gold: #e0a526;
+  --num: "Pae", "Arial Black", sans-serif;
+}
+* { box-sizing: border-box; }
+body { margin: 0; min-height: 100dvh; background: var(--bg); color: var(--ink);
+  font: 16px/1.5 "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", sans-serif; word-break: keep-all; }
+button, input { font: inherit; color: inherit; }
+button { cursor: pointer; border: 2px solid var(--ink); background: #fff; border-radius: 12px; padding: 10px 18px; min-height: 48px; font-weight: 700; }
+button:hover:not(:disabled) { background: var(--wash); }
+button.main { background: var(--ink); border-color: var(--ink); color: #fff; }
+button.main:hover:not(:disabled) { background: #343a50; }
+button:disabled { border-color: var(--line); background: var(--wash); color: #8a90a2; cursor: default; }
+button.link { background: none; border: 0; color: var(--soft); padding: 6px 8px; min-height: 40px; font-weight: 500; text-decoration: underline; text-underline-offset: 3px; }
+:focus-visible { outline: 3px solid #3f7fd0; outline-offset: 2px; }
+input { width: 100%; background: #fff; border: 2px solid var(--line); border-radius: 12px; padding: 11px 14px; }
+input:focus { border-color: var(--ink); outline: 0; }
+label, .lab { display: block; margin: 0 0 6px; color: var(--soft); font-size: 15px; }
+h1 { font-size: 32px; line-height: 1.2; margin: 0; letter-spacing: -.03em; }
+h1.logo { font: 400 72px/1 var(--num); letter-spacing: -.02em; }
+h2 { font-size: 20px; margin: 0 0 12px; }
+p { margin: 0; }
+.soft { color: var(--soft); }
+.narrow { max-width: 440px; margin: 0 auto; padding: 40px 20px; display: grid; gap: 24px; }
+.stack { display: grid; gap: 12px; }
+.row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.hero { display: flex; margin: 0 0 30px 8px; }
+.hero .tile { --w: 76px; margin-right: -10px; }
+.hero .tile:nth-child(1) { transform: rotate(-9deg) translateY(6px); } .hero .tile:nth-child(2) { transform: rotate(-3deg); }
+.hero .tile:nth-child(3) { transform: rotate(3deg); } .hero .tile:nth-child(4) { transform: rotate(9deg) translateY(6px); }
+#code { text-transform: uppercase; letter-spacing: .15em; }
+.join { display: grid; grid-template-columns: 1fr auto; gap: 10px; }
+.codebox { font-size: 44px; font-weight: 800; letter-spacing: .12em; line-height: 1.1; }
+.list { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--ink); }
+.list li { display: flex; justify-content: space-between; align-items: center; min-height: 58px; border-bottom: 1px solid var(--line); gap: 10px; }
+.who { display: flex; align-items: center; gap: 10px; }
+.seg { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.seg button { padding: 8px 4px; border-color: var(--line); font-size: 15px; }
+.seg button[aria-pressed=true] { background: var(--ink); border-color: var(--ink); color: #fff; }
+
+.tile { --w: 44px; position: relative; width: var(--w); height: calc(var(--w) * 1.4); padding: 0; min-height: 0; border: 0; border-radius: calc(var(--w) * .15); overflow: visible; flex: none; display: inline-block; background: none;
+  box-shadow: 0 calc(var(--w) * .07) 0 #efe3c8, 0 calc(var(--w) * .12) 0 #bda97c, 0 calc(var(--w) * .2) calc(var(--w) * .2) #1c203033; }
+.tile svg { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: inherit; display: block; }
+.tile b { position: absolute; left: 0; right: 0; top: calc(var(--w) * .1); text-align: center; font: 400 calc(var(--w) * .66)/1 var(--num); letter-spacing: -.03em; color: #fff; }
+.tile.s1 b { color: #3a2a00; }
+/* 숫자 2: 테두리가 은은하게 빛남 */
+.tile.two::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; z-index: 1;
+  box-shadow: inset 0 0 0 calc(var(--w) * .05) #fff6c8, 0 0 0 calc(var(--w) * .03) #ffc93c, 0 0 calc(var(--w) * .24) calc(var(--w) * .07) #ffb300; animation: glow 2.4s ease-in-out infinite alternate; }
+@keyframes glow { from { opacity: .6; } to { opacity: 1; } }
+button.tile:hover:not(:disabled) { background: none; }
+.tile.small { --w: 30px; }
+
+.av { --c: #888; --p: 0; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; flex: none; padding: 5px;
+  background: conic-gradient(var(--red) calc(var(--p) * 1%), var(--line) 0); }
+.av i { font-style: normal; font-weight: 800; font-size: 20px; color: #fff; background: var(--c); width: 100%; height: 100%; border-radius: 50%; display: grid; place-items: center; border: 2px solid #fff; }
+.who .av { width: 40px; height: 40px; padding: 0; background: none; } .who .av i { font-size: 16px; }
+
+.game { height: 100dvh; min-height: 560px; display: flex; flex-direction: column; max-width: 1040px; margin: 0 auto; padding: 6px 14px calc(14px + env(safe-area-inset-bottom)); }
+.bar { display: flex; justify-content: space-between; align-items: center; font-size: 15px; }
+/* 둘러앉은 자리: 왼쪽, 위, 오른쪽. 내 자리는 아래 */
+.felt { flex: 1; min-height: 0; position: relative; margin: 4px 0; background: var(--wash); border-radius: 26px; --face: 52px; --r: 45px; --cw: 21px; }
+.seat { position: absolute; width: 0; height: 0; }
+.seat .face { position: absolute; left: calc(var(--face) / -2); top: calc(var(--face) / -2); z-index: 2; }
+.seat .av { width: var(--face); height: var(--face); background-color: var(--wash); }
+.fan i { position: absolute; left: calc(var(--cw) / -2); top: calc(var(--cw) * -.7); width: var(--cw); height: calc(var(--cw) * 1.4); border-radius: 4px; border: 1.5px solid #fff; box-shadow: 0 0 0 .5px #1c203066;
+  background: radial-gradient(circle, #8d97b3 0 17%, #343b52 19%); transform: rotate(var(--a)) translateY(calc(var(--r) * -1)); }
+.seat .ct { position: absolute; left: -12px; top: -6px; min-width: 28px; padding: 2px 5px; text-align: center; background: #fff; border: 2px solid var(--ink); border-radius: 7px; font: 400 17px/1.15 var(--num); transform: rotate(-7deg); }
+.seat.right .ct { left: auto; right: -12px; transform: rotate(7deg); }
+.seat .ct.low { background: var(--red); border-color: var(--red); color: #fff; }
+.seat .tag { position: absolute; z-index: 3; width: 84px; left: -42px; top: calc(var(--face) / 2 + 2px); text-align: center; line-height: 1.25; }
+.seat.top .tag { left: calc(var(--face) / 2 + 8px); top: calc(var(--face) / -2 - 1px); width: 72px; text-align: left; }
+.seat .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 15px; font-weight: 700; }
+.seat .st { font-size: 14px; color: var(--soft); }
+.seat.turn .st { color: var(--red); font-weight: 700; }
+.seat.turn .av { box-shadow: 0 0 0 4px #c93a2826; }
+.seat.off { opacity: .5; }
+.mid { position: absolute; inset: 56% 8px 6px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px; text-align: center; }
+.mid .tiles { display: flex; gap: 7px; }
+.mid .tile { --w: clamp(46px, 13vw, 78px); }
+@media (min-width: 700px) { .mid { inset: 24% 180px 4%; } .felt { --face: 64px; --r: 58px; --cw: 27px; } .seat .tag { width: 110px; left: -55px; } }
+@media (max-height: 760px) { .mid .log { display: none; } }
+.mid.new .tile { animation: drop .22s cubic-bezier(.2, .9, .3, 1.2) backwards; }
+@keyframes drop { from { transform: translateY(-26px) scale(1.15); opacity: 0; } }
+.log { font-size: 14px; color: var(--soft); min-height: 21px; }
+.mine .head { display: flex; justify-content: space-between; align-items: center; min-height: 44px; gap: 8px; }
+.mine .head strong.on { color: var(--red); font-size: 18px; }
+.clock { height: 6px; border-radius: 3px; background: var(--line); overflow: hidden; }
+.clock i { display: block; height: 100%; width: calc(var(--p, 0) * 1%); background: var(--red); }
+.hand { display: flex; flex-wrap: wrap; gap: 14px 5px; justify-content: center; padding: 18px 0 14px; }
+.hand .tile { --w: clamp(40px, calc((100vw - 60px) / 7), 68px); transition: transform .12s; }
+.hand .tile[aria-pressed=true] { transform: translateY(-12px); outline: 3px solid var(--ink); outline-offset: 2px; }
+.hint { text-align: center; min-height: 24px; margin-bottom: 8px; font-weight: 600; }
+.acts { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; max-width: 480px; margin: 0 auto; }
+.res { max-width: 620px; margin: 0 auto; padding: 28px 18px; display: grid; gap: 18px; }
+.res li { flex-wrap: wrap; padding: 10px 0; }
+.res .who { flex: 1 1 0; min-width: 0; } .res .num { text-align: right; flex: none; }
+.res .num b { font: 400 30px/1.1 var(--num); } .res .num b.zero { color: var(--red); }
+.res .left { width: 100%; display: flex; flex-wrap: wrap; gap: 9px 4px; padding-bottom: 6px; }
+.res .left:empty { display: none; }
+dialog { background: #fff; color: var(--ink); border: 0; border-radius: 18px; max-width: 480px; width: calc(100% - 32px); padding: 24px; }
+dialog::backdrop { background: #1c203099; }
+dialog li { margin-bottom: 6px; } dialog ul { padding-left: 20px; }
+#toast { position: fixed; left: 50%; top: 18px; transform: translateX(-50%); background: var(--ink); color: #fff; border-radius: 12px; padding: 11px 18px; max-width: calc(100% - 32px); font-weight: 600; z-index: 9; }
+#toast:empty { display: none; }
+@media (max-width: 699px) and (orientation: portrait) { .felt.four { --face: 44px; --r: 37px; --cw: 17px; --sy: 42%; } .felt.four .av { padding: 4px; } }
+@media (max-height: 700px) and (orientation: portrait) { .felt, .felt.four { --face: 42px; --r: 35px; --cw: 16px; --sy: 37%; } .seat .av { padding: 4px; } .seat .av i { font-size: 17px; }
+  .mid { inset: 60% 8px 4px; gap: 9px; } .mid .tile { --w: 42px; } .mid p { line-height: 1.3; } }
+/* 휴대폰 가로 화면 */
+@media (max-height: 540px) and (orientation: landscape) {
+  .game { min-height: 0; padding: 2px 14px 8px; max-width: none; }
+  .bar { position: absolute; left: 14px; right: 14px; top: 2px; pointer-events: none; } .bar button { pointer-events: auto; }
+  .felt { margin: 4px 0 0; --face: 40px; --r: 36px; --cw: 18px; --sy: 56%; } .av { padding: 4px; } .seat .av i { font-size: 16px; }
+  .bar { z-index: 4; left: 24px; right: 24px; top: 6px; }
+  .mid { inset: 76px 150px 2px; gap: 4px; } .mid .tile { --w: 44px; } .mid p { line-height: 1.3; }
+  .seat .tag { width: 90px; left: -45px; }
+  .mine { display: grid; grid-template-columns: 1fr auto; column-gap: 14px; align-items: center; }
+  .mine .head, .mine .clock, .hand { grid-column: 1 / -1; }
+  .mine .head { min-height: 34px; } .hand { flex-wrap: nowrap; padding: 14px 0 12px; }
+  .hand .tile { --w: clamp(36px, calc((100vw - 90px) / 13), 56px); }
+  .hint { margin: 0; text-align: left; } .acts { width: 320px; } .acts button { min-height: 44px; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="s0" viewBox="0 0 60 84" preserveAspectRatio="none"><rect width="60" height="84" fill="#1268d6"/><path fill="#0b4aa3" d="M0 76c12-6 22-5 32-1s20 3 28-1v10H0z"/><path fill="#fff" d="M9 72c-6-1-7-12 3-13 1-11 17-13 21-3 7-4 14 1 13 7 8 0 8 9 2 9z"/></symbol>
+  <symbol id="s1" viewBox="0 0 60 84" preserveAspectRatio="none"><rect width="60" height="84" fill="#ffd21f"/><path fill="#f0b400" d="M0 74l14-7 12 6 16-9 18 9v11H0z"/><path fill="#3a2a00" d="M30 43l5 10.200 11.200 1.600-8.100 7.900 1.900 11.200L30 68.600l-10 5.300 1.900-11.200-8.100-7.900L25 53.200z"/></symbol>
+  <symbol id="s2" viewBox="0 0 60 84" preserveAspectRatio="none"><rect width="60" height="84" fill="#0a8f3c"/><path fill="#066b2b" d="M0 74l11-6 13 7 15-6 8 4 13-6v17H0z"/><path fill="#fff" d="M45 64A16 16 0 1 1 28 43.500 13 13 0 0 0 45 64z"/></symbol>
+  <symbol id="s3" viewBox="0 0 60 84" preserveAspectRatio="none"><rect width="60" height="84" fill="#e0201b"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" d="M30 43v4M13 50l3 3M47 50l-3 3M6 66h4M50 66h4"/><circle cx="30" cy="66" r="13" fill="#fff"/><path fill="#a01010" d="M0 74l12-5 12 6 14-4 9 3 13-5v15H0z"/></symbol>
+</svg>
+<div id="app"></div>
+<div id="toast" role="status"></div>
+<dialog id="help">
+  <h2>게임 방법</h2>
+  <ul>
+    <li>타일을 가장 먼저 다 털면 이겨요. 구름 3을 가진 사람이 시작해요.</li>
+    <li>바닥과 <b>같은 개수</b>로 <b>더 높은 조합</b>을 내거나 패스해요. 패스해도 차례가 다시 오면 낼 수 있어요.</li>
+    <li>모두 패스하면 마지막에 낸 사람이 아무 조합이나 새로 내요.</li>
+    <li>숫자: 3이 가장 낮고, 큰 숫자로 갈수록 높아요. 그 위가 1, 가장 높은 건 2예요.</li>
+    <li>문양: 구름 &lt; 별 &lt; 달 &lt; 해</li>
+    <li>5장: 스트레이트 &lt; 플러시 &lt; 풀하우스 &lt; 포카드(+아무 1장) &lt; 스트레이트 플러시</li>
+    <li>스트레이트는 1-2-3-4-5가 가장 높고, 다음이 2-3-4-5-6이에요.</li>
+    <li>모두 50점으로 시작하고, 라운드마다 남은 타일 수 차이만큼 점수를 주고받아요. 2가 하나 남을 때마다 내 타일 수가 2배가 돼요.</li>
+    <li>누군가 0점이 되면 파산! 게임이 끝나고 점수가 가장 높은 사람이 우승해요.</li>
+    <li>제한 시간이 지나면 자동으로 패스해요. 새로 시작하는 차례라면 가장 낮은 타일 한 장이 나가요.</li>
+  </ul>
+  <button class="main" onclick="this.closest('dialog').close()">닫기</button>
+</dialog>
+<script src="rules.js"></script>
+<script>
+const $ = (s) => document.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => '&#' + c.charCodeAt(0) + ';');
+const store = {
+  get(k) { try { return localStorage.getItem(k); } catch { return null; } },
+  set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
+};
+let S = null, me = null, picked = new Set(), sortBy = 'num', busy = false, session = 0, wasTurn = false;
+
+let toastTimer;
+function toast(t) { $('#toast').textContent = t; clearTimeout(toastTimer); toastTimer = setTimeout(() => ($('#toast').textContent = ''), 3000); }
+
+async function post(url, body) {
+  let r;
+  try { r = await fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); }
+  catch { throw new Error('서버에 연결할 수 없어요.'); }
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || '문제가 생겼어요.');
+  return d;
+}
+async function act(type, extra) {
+  if (busy) return false;
+  busy = true;
+  try { await post('/api/act', { ...me, type, ...extra }); return true; }
+  catch (e) { toast(e.message); return false; }
+  finally { busy = false; }
+}
+
+const tile = (t, attrs, cls) => {
+  const n = Rules.num(t), s = Rules.suit(t), tag = attrs ? 'button' : 'span';
+  return `<${tag} class="tile s${s} ${n === 2 ? 'two' : ''} ${cls || ''}" ${attrs || 'role="img"'} aria-label="${Rules.SUITS[s]} ${n}"><svg aria-hidden="true"><use href="#s${s}"/></svg><b>${n}</b></${tag}>`;
+};
+const signed = (n) => (n > 0 ? '+' : '') + n;
+
+function home(msg) {
+  S = null; me = null; session++; store.set('sky-session', null);
+  document.title = '하늘패';
+  const code = new URLSearchParams(location.search).get('room') || '';
+  $('#app').innerHTML = `<main class="narrow">
+    <div><div class="hero">${[15, 30, 53, 8].map((t) => tile(t)).join('')}</div><h1 class="logo">하늘패</h1>
+    <p class="soft" style="margin-top:10px">친구들끼리 방을 만들어 하는 타일 털기 게임. 3~5명</p></div>
+    <div><label for="name">닉네임</label><input id="name" maxlength="10" autocomplete="nickname" value="${esc(store.get('sky-name') || '')}"></div>
+    <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
+    <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
+    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 8</p></main>`;
+  const enter = async (url, extra) => {
+    const name = $('#name').value.trim();
+    if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
+    store.set('sky-name', name);
+    try { begin(await post(url, { name, ...extra })); } catch (e) { toast(e.message); }
+  };
+  $('#make').onclick = () => enter('/api/create');
+  $('#joinForm').onsubmit = (e) => { e.preventDefault(); enter('/api/join', { code: $('#code').value }); };
+  if (msg) toast(msg);
+}
+
+function begin(d) {
+  me = { code: d.code, token: d.token };
+  store.set('sky-session', JSON.stringify(me));
+  history.replaceState(null, '', '?room=' + me.code);
+  loop(++session);
+}
+
+async function loop(id) {
+  let v = 0;
+  while (id === session) {
+    try {
+      const r = await fetch(`/api/state?code=${me.code}&token=${me.token}&v=${v}`);
+      if (id !== session) return;
+      if (r.status === 404) { history.replaceState(null, '', location.pathname); return home((await r.json()).error); }
+      if (!r.ok) throw 0;
+      const next = await r.json();
+      if (id !== session) return;
+      if (next.v !== v) { v = next.v; S = next; S.end = S.left === null ? 0 : Date.now() + S.left; render(); }
+    } catch {
+      if (id !== session) return;
+      toast('다시 연결하는 중이에요.');
+      await new Promise((ok) => setTimeout(ok, 2000));
+    }
+  }
+}
+
+function render() {
+  picked = new Set([...picked].filter((t) => S.hand.includes(t)));
+  const mine = S.turn === S.me;
+  document.title = mine ? '내 차례! 하늘패' : '하늘패';
+  if (mine && !wasTurn && navigator.vibrate) try { navigator.vibrate(120); } catch {}
+  wasTurn = mine;
+  ({ lobby, play: table, result })[S.phase]();
+}
+const isHost = () => S.host === S.me;
+const hostName = () => esc((S.players.find((p) => p.id === S.host) || {}).name || '');
+
+const face = (p, cls) => `<span class="av ${cls || ''}" style="--c:#5d6579"><i>${esc([...p.name][0])}</i></span>`;
+
+function lobby() {
+  const n = S.players.length;
+  $('#app').innerHTML = `<main class="narrow">
+    <div class="stack"><p class="soft">방 코드</p><p class="codebox">${S.code}</p>
+      <button id="copy">초대 링크 복사</button></div>
+    <div><h2>모인 사람 ${n}/5</h2><ul class="list">${S.players.map((p) => `<li><span class="who">${face(p)}<span>${esc(p.name)}${p.id === S.me ? ' (나)' : ''}${p.id === S.host ? ' <span class="soft">방장</span>' : ''}${p.online ? '' : ' <span class="soft">연결 끊김</span>'}</span></span>
+      <span>${p.score}점${isHost() && p.id !== S.me ? `<button class="link" data-kick="${p.id}">내보내기</button>` : ''}</span></li>`).join('')}</ul></div>
+    ${isHost() ? `<div><p class="lab">한 차례 제한 시간</p><div class="seg">${[15, 30, 60, 0].map((s) => `<button data-limit="${s}" aria-pressed="${s === S.limit}">${s ? s + '초' : '없음'}</button>`).join('')}</div></div>
+      <div class="stack"><button class="main" id="start" ${n < 3 ? 'disabled' : ''}>${n < 3 ? `${3 - n}명 더 필요해요` : `${n}명으로 시작`}</button>
+      <button id="bot" ${n > 4 ? 'disabled' : ''}>컴퓨터 추가</button></div>` : `<p class="soft">한 차례 ${S.limit ? S.limit + '초' : '제한 없음'}. ${hostName()}님이 시작하면 게임이 열려요.</p>`}
+    <div class="row"><button class="link" onclick="help.showModal()">게임 방법</button><button class="link" id="leave">방 나가기</button></div></main>`;
+  $('#copy').onclick = async () => {
+    const link = `${location.origin}/?room=${S.code}`;
+    try { await navigator.clipboard.writeText(link); toast('링크를 복사했어요.'); } catch { prompt('이 링크를 복사해서 보내주세요.', link); }
+  };
+  if ($('#start')) $('#start').onclick = () => act('start');
+  if ($('#bot')) $('#bot').onclick = () => act('addBot');
+  document.querySelectorAll('[data-limit]').forEach((b) => (b.onclick = () => act('limit', { seconds: +b.dataset.limit })));
+  document.querySelectorAll('[data-kick]').forEach((b) => (b.onclick = () => act('kick', { id: b.dataset.kick })));
+  $('#leave').onclick = leave;
+}
+
+async function leave() {
+  if (S.phase === 'play' && !confirm('나가면 컴퓨터가 대신하고, 이 판에는 돌아올 수 없어요. 나갈까요?')) return;
+  session++;
+  await act('leave');
+  history.replaceState(null, '', location.pathname);
+  home();
+}
+
+let shown = '';
+// 상대 수에 따른 자리: [위치, 가로, 세로, 카드가 펼쳐지는 방향(도)]
+const L = ['left', 'var(--sx, 50px)', 'var(--sy, 40%)', 66], R_ = ['right', 'calc(100% - var(--sx, 50px))', 'var(--sy, 40%)', 294];
+const top_ = (x) => ['top', x, 'calc(var(--face) / 2 + 10px)', 180];
+const SEATS = { 2: [L, R_], 3: [L, top_('50%'), R_], 4: [L, top_('30%'), top_('66%'), R_] };
+const fan = (n, dir) => { const step = Math.min(11, 100 / Math.max(1, n - 1)); return Array.from({ length: n }, (_, i) => `<i style="--a:${dir + (i - (n - 1) / 2) * step}deg"></i>`).join(''); };
+function table() {
+  const i = S.players.findIndex((p) => p.id === S.me);
+  const others = [...S.players.slice(i + 1), ...S.players.slice(0, i)];
+  const self = S.players[i], mine = S.turn === S.me, T = S.table;
+  const turnP = S.players.find((p) => p.id === S.turn);
+  const by = T && S.players.find((p) => p.id === T.by);
+  const key = T ? T.by + T.tiles : '', fresh = key !== shown;
+  shown = key;
+  const hand = S.hand.slice().sort((a, b) => sortBy === 'num' ? Rules.power(a) - Rules.power(b) : Rules.suit(a) - Rules.suit(b) || Rules.power(a) - Rules.power(b));
+  $('#app').innerHTML = `<main class="game">
+    <div class="bar"><span><b>${S.round}라운드</b> <span class="soft">${S.code}</span></span><span><button class="link" onclick="help.showModal()">게임 방법</button><button class="link" id="leave">나가기</button></span></div>
+    <div class="felt ${others.length === 4 ? 'four' : ''}">${others.map((p, k) => {
+      const [side, x, y, dir] = SEATS[others.length][k];
+      return `<div class="seat ${side} ${p.id === S.turn ? 'turn' : ''} ${p.online ? '' : 'off'}" style="left:${x};top:${y}">
+      <div class="fan" aria-hidden="true">${fan(p.count, dir)}</div>
+      <div class="face">${face(p, p.id === S.turn ? 'tick' : '')}<span class="ct ${p.count < 4 ? 'low' : ''}" aria-label="남은 타일 ${p.count}장">${p.count}</span></div>
+      <div class="tag"><div class="nm">${esc(p.name)}</div><div class="st">${!p.online ? '연결 끊김' : p.id === S.turn ? '생각 중' : p.passed ? '패스' : p.score + '점'}</div></div></div>`; }).join('')}
+      <div class="mid ${fresh ? 'new' : ''}">${T ? `<div class="tiles">${T.tiles.map((t) => tile(t)).join('')}</div><p>${T.by === S.me ? '내가' : esc(by.name) + '님이'} 낸 <b>${T.combo.name}</b></p>`
+      : `<p style="font-size:19px;font-weight:700">${mine ? '아무 조합이나 내세요' : esc(turnP.name) + '님이 새로 시작할 차례예요'}</p>`}
+      <p class="log">${esc(S.log[S.log.length - 1] || '')}</p></div></div>
+    <section class="mine"><div class="head"><strong class="${mine ? 'on' : ''}">${mine ? '내 차례' : esc(turnP.name) + '님 차례'} <span id="sec"></span></strong><span><b>${self.score}점</b> <span class="soft">${self.count}장</span>
+      <button class="link" id="sort">${sortBy === 'num' ? '문양순으로' : '숫자순으로'}</button></span></div>
+    <div class="clock"><i class="${mine ? 'tick' : ''}"></i></div>
+    <div class="hand">${hand.map((t) => tile(t, `data-t="${t}" aria-pressed="${picked.has(t)}"`)).join('')}</div>
+    <p class="hint" id="hint"></p>
+    <div class="acts"><button id="pass" ${mine && T ? '' : 'disabled'}>패스</button><button class="main" id="play">내기</button></div></section></main>`;
+  document.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => {
+    const t = +b.dataset.t;
+    picked.has(t) ? picked.delete(t) : picked.add(t);
+    b.setAttribute('aria-pressed', picked.has(t));
+    check();
+  }));
+  $('#sort').onclick = () => { sortBy = sortBy === 'num' ? 'suit' : 'num'; table(); };
+  $('#leave').onclick = leave;
+  $('#pass').onclick = () => act('pass');
+  $('#play').onclick = () => act('play', { tiles: [...picked] });
+  check();
+  tick();
+}
+
+// 남은 시간 표시
+function tick() {
+  if (!S || S.phase !== 'play' || !S.end) return;
+  const ms = Math.max(0, S.end - Date.now());
+  document.querySelectorAll('.tick').forEach((e) => e.style.setProperty('--p', Math.min(100, ms / S.limit / 10)));
+  if ($('#sec')) $('#sec').textContent = Math.ceil(ms / 1000) + '초';
+}
+setInterval(tick, 200);
+
+function check() {
+  const tiles = [...picked], combo = tiles.length ? Rules.evaluate(tiles, S.max) : null;
+  const need = S.table && S.table.combo, mine = S.turn === S.me;
+  const ok = combo && Rules.beats(combo, need);
+  let msg = '';
+  if (!tiles.length) msg = need ? `${need.size}장으로 ${need.name}보다 높게` : '';
+  if (!tiles.length && need && need.size === 5) msg = `5장으로 더 높은 조합 (지금 ${need.name})`;
+  else if (tiles.length && !combo) msg = `${tiles.length}장 선택, 아직 조합이 아니에요`;
+  else if (combo && need && combo.size !== need.size) msg = `${combo.name}, 바닥은 ${need.size}장이에요`;
+  else if (combo) msg = ok ? combo.name : `${combo.name}, 바닥보다 낮아요`;
+  $('#hint').textContent = msg;
+  $('#play').disabled = !(mine && ok);
+}
+
+function result() {
+  picked.clear();
+  const P = (id) => S.players.find((p) => p.id === id) || { id, name: '나간 사람', score: 0, hand: [] };
+  const rows = S.result.rows.slice().sort((a, b) => S.over ? P(b.id).score - P(a.id).score : b.gain - a.gain);
+  const broke = S.players.filter((p) => p.score === 0).map((p) => esc(p.name)).join(', ');
+  const best = rows.filter((r) => P(r.id).score === P(rows[0].id).score).map((r) => esc(P(r.id).name)).join(', ');
+  $('#app').innerHTML = `<main class="res">
+    <div><p class="soft">${S.over ? `${broke}님 파산! ${S.round}라운드 만에 게임이 끝났어요` : `${S.round}라운드 결과`}</p><h1>${S.over ? `최종 우승 ${best}님!` : `${esc(P(S.result.winner).name)}님 승리!`}</h1></div>
+    <ul class="list">${rows.map((r) => { const p = P(r.id); return `<li><span class="who">${face(p)}<span><b>${esc(p.name)}</b>${r.id === S.me ? ' (나)' : ''}<br><span class="soft">${r.left ? `${r.left}장 남음${r.twos ? `, 2가 ${r.twos}개라 ${r.counted}장으로 계산` : ''}` : '모두 털었어요'}</span></span></span>
+      <span class="num"><b class="${p.score ? '' : 'zero'}">${p.score}</b>점<br><span class="soft">${p.score ? '' : '파산 '}${signed(r.gain)}</span></span>
+      <span class="left">${(p.hand || []).slice().sort((a, b) => Rules.power(a) - Rules.power(b)).map((t) => tile(t, '', 'small')).join('')}</span></li>`; }).join('')}</ul>
+    ${isHost() ? `<button class="main" id="next">${S.over ? '새 게임 (모두 50점부터)' : '다음 라운드'}</button><button id="back">대기실로</button>` : `<p class="soft">${hostName()}님이 ${S.over ? '새 게임을' : '다음 라운드를'} 시작하면 이어져요.</p>`}
+    <button class="link" id="leave">방 나가기</button></main>`;
+  if ($('#next')) { $('#next').onclick = () => act('start'); $('#back').onclick = () => act('lobby'); }
+  $('#leave').onclick = leave;
+}
+
+const help = $('#help');
+(function boot() {
+  let saved = null;
+  try { saved = JSON.parse(store.get('sky-session')); } catch {}
+  const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
+  if (saved && saved.code && (!room || room === saved.code)) begin(saved); else home();
+})();
+</script>
+</body>
+</html>
