@@ -11,16 +11,19 @@
 
 검은 창을 닫으면 게임이 꺼집니다. 같은 와이파이에 있는 친구는 검은 창에 나오는 "같은 와이파이에서" 주소로 들어올 수 있습니다. 윈도우 방화벽 창이 뜨면 허용을 눌러야 합니다.
 
-## 2. 인터넷에 올리기
+## 2. 인터넷에 올리기 (Render 무료 서버)
 
-GitHub에 올리면 Render가 자동으로 새 버전을 켭니다. (Root Directory: 이 폴더, Build: `npm install`, Start: `npm start`)
+1. GitHub에 가입하고 새 저장소(New repository)를 만듭니다.
+2. "uploading an existing file"을 눌러 이 폴더의 파일을 모두 끌어다 놓고 Commit changes를 누릅니다.
+3. Render에 GitHub 계정으로 가입합니다.
+4. New > Web Service에서 방금 만든 저장소를 고릅니다.
+5. Build Command는 `npm install`, Start Command는 `npm start`, 요금제는 Free를 고르고 만듭니다.
+6. 배포가 끝나면 나오는 `https://이름.onrender.com` 주소를 친구들에게 보냅니다.
 
-회원과 기록을 오래 보관하려면 Render의 Environment에 `DATABASE_URL`을 만들고 Postgres 주소(Neon 등)를 넣습니다. 이 주소는 비밀번호와 같으니 GitHub에 올리지 마세요. 없으면 기록이 `data.json`에 저장되고, 무료 서버가 다시 켜질 때 지워집니다.
+무료 서버는 15분 동안 접속이 없으면 잠들고, 잠들거나 재시작하면 진행 중이던 방과 점수가 사라집니다.
 
 ## 파일
 
 - `rules.js`: 족보, 서열, 점수, 컴퓨터 플레이어
-- `server.js`: 방, 차례, 연결 관리
-- `accounts.js`: 가입, 로그인, 내 기록
-- `store.js`: 회원과 기록 저장
+- `server.js`: 방, 차례, 방 기록, 연결 관리
 - `index.html`: 게임 화면
