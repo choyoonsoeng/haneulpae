@@ -20,18 +20,19 @@
     return out;
   }
 
-  // 스트레이트 서열: 12345 > 23456 > (끝숫자 네 개 + 1) > 나머지는 큰 숫자 순
+  // 스트레이트는 끝숫자 다음 1, 2, 3...으로 계속 이어집니다. (4명이면 11-12-13-1-2도 가능)
+  // 서열: 12345 > 23456 > 13-1234 > 12-13-123 > 11-12-13-12 > 10-11-12-13-1 > 나머지는 큰 숫자 순
   function straight(tiles, max) {
-    const ns = tiles.map(num).sort((a, b) => a - b);
+    const ns = tiles.map(num);
     if (new Set(ns).size !== 5) return null;
-    const suitOf = (n) => suit(tiles.find((t) => num(t) === n));
-    if (ns[4] - ns[0] === 4) {
-      if (ns[0] === 1) return [102, suitOf(2)];
-      if (ns[0] === 2) return [101, suitOf(2)];
-      return [ns[4], suitOf(ns[4])];
-    }
-    if (ns[0] === 1 && ns[1] === max - 3 && ns[4] === max) return [100, suitOf(1)];
-    return null;
+    const suitOf = (n) => suit(tiles[ns.indexOf(n)]);
+    const start = ns.find((s) => [1, 2, 3, 4].every((d) => ns.includes(((s - 1 + d) % max) + 1)));
+    if (!start) return null;
+    if (start === 1) return [106, suitOf(2)];
+    if (start === 2) return [105, suitOf(2)];
+    const over = start + 4 - max; // 끝숫자를 넘어간 개수
+    if (over <= 0) return [start + 4, suitOf(start + 4)];
+    return [100 + over, suitOf(over === 1 ? 1 : 2)];
   }
 
   // 올바른 조합이면 { size, cat, key, name }, 아니면 null

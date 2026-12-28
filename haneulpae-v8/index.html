@@ -151,7 +151,7 @@ dialog li { margin-bottom: 6px; } dialog ul { padding-left: 20px; }
     <li>숫자: 3이 가장 낮고, 큰 숫자로 갈수록 높아요. 그 위가 1, 가장 높은 건 2예요.</li>
     <li>문양: 구름 &lt; 별 &lt; 달 &lt; 해</li>
     <li>5장: 스트레이트 &lt; 플러시 &lt; 풀하우스 &lt; 포카드(+아무 1장) &lt; 스트레이트 플러시</li>
-    <li>스트레이트는 1-2-3-4-5가 가장 높고, 다음이 2-3-4-5-6이에요.</li>
+    <li>스트레이트는 1-2-3-4-5가 가장 높고, 다음이 2-3-4-5-6이에요. 끝숫자 다음은 1, 2, 3으로 계속 이어져요. (4명이면 11-12-13-1-2도 가능)</li>
     <li>모두 50점으로 시작하고, 라운드마다 남은 타일 수 차이만큼 점수를 주고받아요. 2가 하나 남을 때마다 내 타일 수가 2배가 돼요.</li>
     <li>누군가 0점이 되면 파산! 게임이 끝나고 점수가 가장 높은 사람이 우승해요.</li>
     <li>제한 시간이 지나면 자동으로 패스해요. 새로 시작하는 차례라면 가장 낮은 타일 한 장이 나가요.</li>
@@ -203,7 +203,7 @@ function home(msg) {
     <div><label for="name">닉네임</label><input id="name" maxlength="10" autocomplete="nickname" value="${esc(store.get('sky-name') || '')}"></div>
     <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
     <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
-    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 8</p></main>`;
+    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 9</p></main>`;
   const enter = async (url, extra) => {
     const name = $('#name').value.trim();
     if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
