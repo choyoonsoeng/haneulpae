@@ -176,6 +176,7 @@ const store = {
   set(k, v) { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch {} },
 };
 const help = $('#help');
+let locked = false; // 입장 비밀번호가 필요한지
 let S = null, me = null, picked = new Set(), sortBy = 'num', busy = false, session = 0, wasTurn = false;
 
 let toastTimer;
@@ -211,14 +212,17 @@ function home(msg) {
     <div><div class="hero">${[15, 30, 53, 8].map((t) => tile(t)).join('')}</div><h1 class="logo">하늘패</h1>
     <p class="soft" style="margin-top:10px">친구들끼리 방을 만들어 하는 타일 털기 게임. 3~5명</p></div>
     <div><label for="name">닉네임</label><input id="name" maxlength="10" autocomplete="nickname" value="${esc(store.get('sky-name') || '')}"></div>
+    ${locked ? `<div><label for="pw">입장 비밀번호</label><input id="pw" type="password" maxlength="50" autocomplete="off" value="${esc(store.get('sky-pw') || '')}"></div>` : ''}
     <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
     <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
-    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 13</p></main>`;
+    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 14</p></main>`;
   const enter = async (url, extra) => {
     const name = $('#name').value.trim();
     if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
     store.set('sky-name', name);
-    try { begin(await post(url, { name, ...extra })); } catch (e) { toast(e.message); }
+    const password = locked ? $('#pw').value.trim() : '';
+    if (locked && !password) { toast('입장 비밀번호를 적어주세요.'); return $('#pw').focus(); }
+    try { const d = await post(url, { name, password, ...extra }); if (locked) store.set('sky-pw', password); begin(d); } catch (e) { toast(e.message); }
   };
   $('#make').onclick = () => enter('/api/create');
   $('#joinForm').onsubmit = (e) => { e.preventDefault(); enter('/api/join', { code: $('#code').value }); };
@@ -400,7 +404,8 @@ function result() {
   $('#leave').onclick = leave;
 }
 
-(function boot() {
+(async function boot() {
+  try { locked = (await (await fetch('/api/info')).json()).locked; } catch {}
   let saved = null;
   try { saved = JSON.parse(store.get('sky-session')); } catch {}
   const room = (new URLSearchParams(location.search).get('room') || '').toUpperCase();
