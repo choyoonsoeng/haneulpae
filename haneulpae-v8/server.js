@@ -20,7 +20,9 @@ const [SALT, KEY] = process.env.GAME_PASSWORD
   ? ((salt) => [salt, crypto.scryptSync(process.env.GAME_PASSWORD.trim(), salt, 32)])(crypto.randomBytes(16))
   : DEFAULT_PASSWORD.split(':').map((h) => Buffer.from(h, 'hex'));
 let known = ''; // 한 번 맞은 비밀번호는 다시 계산하지 않음
-const wrong = new Map(); // 접속한 곳별로 틀린 횟수
+const wrong = new Map(); // IP별로 틀린 횟수
+const MAX_WRONG = 5; // 이만큼 틀리면
+const BLOCK_MINUTES = +process.env.BLOCK_MINUTES || 10; // 이 시간(분) 동안 막음
 
 const rooms = new Map();
 const FILES = {
@@ -273,17 +275,23 @@ function act(room, me, b) {
 }
 
 function checkPassword(req, given) {
-  const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
-  const w = wrong.get(ip);
-  need(!w || w.n < 15 || Date.now() > w.until, '비밀번호를 너무 많이 틀렸어요. 10분 뒤에 다시 해주세요.');
+  // cf-connecting-ip는 Render 앞단이 넣어주는 실제 접속 IP
+  const ip = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress).split(',')[0].trim();
+  let w = wrong.get(ip);
+  if (w && Date.now() > w.until) { wrong.delete(ip); w = null; }
+  const blocked = () => new Bad(`비밀번호를 ${MAX_WRONG}번 틀려서 막혔어요. ${Math.ceil((w.until - Date.now()) / 60000)}분 뒤에 다시 해주세요.`);
+  if (w && w.n >= MAX_WRONG) throw blocked();
   const text = String(given || '').trim().slice(0, 50);
   if (text && (text === known || crypto.timingSafeEqual(crypto.scryptSync(text, SALT, 32), KEY))) {
     known = text;
     return void wrong.delete(ip);
   }
+  if (!text) throw new Bad('입장 비밀번호를 적어주세요.');
   if (wrong.size > 5000) wrong.clear();
-  wrong.set(ip, { n: w && Date.now() < w.until ? w.n + 1 : 1, until: Date.now() + 10 * 60000 });
-  throw new Bad(given ? '입장 비밀번호가 맞지 않아요.' : '입장 비밀번호를 적어주세요.');
+  w = { n: w ? w.n + 1 : 1, until: Date.now() + BLOCK_MINUTES * 60000 };
+  wrong.set(ip, w);
+  if (w.n >= MAX_WRONG) throw blocked();
+  throw new Bad(`입장 비밀번호가 맞지 않아요. ${MAX_WRONG - w.n}번 더 틀리면 ${BLOCK_MINUTES}분 동안 막혀요.`);
 }
 
 function send(res, status, data) {
