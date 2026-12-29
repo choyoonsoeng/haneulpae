@@ -211,7 +211,7 @@ function home(msg) {
     ${locked ? `<div><label for="pw">입장 비밀번호</label><input id="pw" type="password" maxlength="50" autocomplete="off" value="${esc(store.get('sky-pw') || '')}"></div>` : ''}
     <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
     <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
-    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 18</p></main>`;
+    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 19</p></main>`;
   const enter = async (url, extra) => {
     const name = $('#name').value.trim();
     if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
@@ -251,11 +251,46 @@ async function loop(id) {
   }
 }
 
+// 내 차례 알림음. 음원 파일 없이 브라우저가 직접 소리를 만듭니다.
+let audio = null, muted = store.get('sky-mute') === '1';
+function chime(ctx) {
+  const t0 = ctx.currentTime + 0.02;
+  [[659.25, 0], [987.77, 0.16]].forEach(([freq, at]) => {
+    [[1, 0.28], [2, 0.07]].forEach(([mul, vol]) => {
+      const osc = ctx.createOscillator(), gain = ctx.createGain(), t = t0 + at;
+      osc.type = 'sine';
+      osc.frequency.value = freq * mul;
+      gain.gain.setValueAtTime(0.0001, t);
+      gain.gain.exponentialRampToValueAtTime(vol, t + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.55);
+      osc.connect(gain).connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.6);
+    });
+  });
+}
+// 브라우저는 화면을 한 번 눌러야 소리를 허용함
+function unlockAudio() {
+  try {
+    audio = audio || new (window.AudioContext || window.webkitAudioContext)();
+    if (audio.state !== 'running') audio.resume().catch(() => {});
+  } catch {}
+}
+['pointerup', 'keydown'].forEach((e) => addEventListener(e, unlockAudio, true));
+function turnSound() {
+  if (muted || !audio) return;
+  try {
+    if (audio.state === 'running') chime(audio);
+    else audio.resume().then(() => { if (!muted && S && S.turn === S.me) chime(audio); }).catch(() => {});
+  } catch {}
+}
+
 function render() {
   picked = new Set([...picked].filter((t) => S.hand.includes(t)));
   const mine = S.turn === S.me;
   document.title = mine ? '내 차례! 하늘패' : '하늘패';
   if (mine && !wasTurn && navigator.vibrate) try { navigator.vibrate(120); } catch {}
+  if (mine && !wasTurn) turnSound();
   wasTurn = mine;
   ({ lobby, play: table, result })[S.phase]();
 }
@@ -310,7 +345,7 @@ function table() {
   shown = key;
   const hand = S.hand.slice().sort((a, b) => sortBy === 'num' ? Rules.power(a) - Rules.power(b) : Rules.suit(a) - Rules.suit(b) || Rules.power(a) - Rules.power(b));
   $('#app').innerHTML = `<main class="game">
-    <div class="bar"><span><b>${S.round}라운드</b> <span class="soft">${S.code}</span></span><span><button class="link" onclick="help.showModal()">게임 방법</button><button class="link" id="leave">나가기</button></span></div>
+    <div class="bar"><span><b>${S.round}라운드</b> <span class="soft">${S.code}</span></span><span><button class="link" onclick="help.showModal()">게임 방법</button><button class="link" id="mute">${muted ? '소리 켜기' : '소리 끄기'}</button><button class="link" id="leave">나가기</button></span></div>
     ${board()}
     <div class="felt ${others.length === 4 ? 'four' : ''}">${others.map((p, k) => {
       const [side, x, y, dir] = SEATS[others.length][k];
@@ -335,6 +370,12 @@ function table() {
   }));
   $('#sort').onclick = () => { sortBy = sortBy === 'num' ? 'suit' : 'num'; table(); };
   $('#leave').onclick = leave;
+  $('#mute').onclick = () => {
+    muted = !muted;
+    store.set('sky-mute', muted ? '1' : null);
+    $('#mute').textContent = muted ? '소리 켜기' : '소리 끄기';
+    if (!muted) { unlockAudio(); turnSound(); }
+  };
   $('#pass').onclick = () => act('pass');
   $('#play').onclick = () => act('play', { tiles: [...picked] });
   check();
