@@ -211,7 +211,7 @@ function home(msg) {
     ${locked ? `<div><label for="pw">입장 비밀번호</label><input id="pw" type="password" maxlength="50" autocomplete="off" value="${esc(store.get('sky-pw') || '')}"></div>` : ''}
     <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
     <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
-    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 17</p></main>`;
+    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 18</p></main>`;
   const enter = async (url, extra) => {
     const name = $('#name').value.trim();
     if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
@@ -372,7 +372,7 @@ function check() {
 
 function result() {
   picked.clear();
-  const P = (id) => S.players.find((p) => p.id === id) || { id, name: '나간 사람', score: 0, hand: [] };
+  const P = (id) => S.players.find((p) => p.id === id) || { id, name: '나간 사람', score: 0 };
   const rows = S.result.rows.slice().sort((a, b) => S.over ? P(b.id).score - P(a.id).score : b.gain - a.gain);
   const broke = S.players.filter((p) => p.score === 0).map((p) => esc(p.name)).join(', ');
   const best = rows.filter((r) => P(r.id).score === P(rows[0].id).score).map((r) => esc(P(r.id).name)).join(', ');
@@ -380,7 +380,7 @@ function result() {
     <div><p class="soft">${S.over ? `${broke}님 파산! ${S.round}라운드 만에 게임이 끝났어요` : `${S.round}라운드 결과`}</p><h1>${S.over ? `최종 우승 ${best}님!` : `${esc(P(S.result.winner).name)}님 승리!`}</h1></div>
     <ul class="list">${rows.map((r) => { const p = P(r.id); return `<li><span class="who">${face(p)}<span><b>${esc(p.name)}</b>${r.id === S.me ? ' (나)' : ''}<br><span class="soft">${r.left ? `${r.left}장 남음${r.twos ? `, 2가 ${r.twos}개라 ${r.counted}장으로 계산` : ''}` : '모두 털었어요'}</span></span></span>
       <span class="num"><b class="${p.score ? '' : 'zero'}">${p.score}</b>점<br><span class="soft">${p.score ? '' : '파산 '}${signed(r.gain)}</span></span>
-      <span class="left">${(p.hand || []).slice().sort((a, b) => Rules.power(a) - Rules.power(b)).map((t) => tile(t, '', 'small')).join('')}</span></li>`; }).join('')}</ul>
+      <span class="left">${(r.id === S.me ? S.hand : []).slice().sort((a, b) => Rules.power(a) - Rules.power(b)).map((t) => tile(t, '', 'small')).join('')}</span></li>`; }).join('')}</ul>
     ${isHost() ? `<button class="main" id="next">${S.over ? '새 게임 (모두 50점부터)' : '다음 라운드'}</button><button id="back">대기실로</button>` : `<p class="soft">${hostName()}님이 ${S.over ? '새 게임을' : '다음 라운드를'} 시작하면 이어져요.</p>`}
     <button class="link" id="leave">방 나가기</button></main>`;
   if ($('#next')) { $('#next').onclick = () => act('start'); $('#back').onclick = () => act('lobby'); }

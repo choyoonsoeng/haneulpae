@@ -75,7 +75,6 @@ function fixHost(room) {
 }
 
 function view(room, me) {
-  const open = room.phase === 'result';
   return {
     v: room.v, code: room.code, phase: room.phase, round: room.round, max: room.max,
     host: room.host, me: me.id, hand: me.hand, table: room.table,
@@ -85,7 +84,7 @@ function view(room, me) {
     log: room.log.slice(-6),
     players: room.players.map((p) => ({
       id: p.id, name: p.name, bot: p.bot, count: p.hand.length, score: p.score,
-      passed: p.passed, online: online(p), hand: open ? p.hand : undefined,
+      passed: p.passed, online: online(p),
     })),
   };
 }
