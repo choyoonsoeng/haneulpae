@@ -101,7 +101,7 @@ button.tile:hover:not(:disabled) { background: none; }
 .hand .tile { --w: clamp(40px, calc((100vw - 60px) / 7), 68px); transition: transform .12s; }
 .hand .tile[aria-pressed=true] { transform: translateY(-12px); outline: 3px solid var(--ink); outline-offset: 2px; }
 .hint { text-align: center; min-height: 24px; margin-bottom: 8px; font-weight: 600; }
-.acts { display: grid; grid-template-columns: 1fr 2fr; gap: 10px; max-width: 480px; margin: 0 auto; }
+.acts { display: grid; grid-template-columns: 2fr 1fr; gap: 10px; max-width: 480px; margin: 0 auto; }
 .res { max-width: 620px; margin: 0 auto; padding: 28px 18px; display: grid; gap: 18px; }
 .res li { flex-wrap: wrap; padding: 10px 0; }
 .res .who { flex: 1 1 0; min-width: 0; } .res .num { text-align: right; flex: none; }
@@ -211,7 +211,7 @@ function home(msg) {
     ${locked ? `<div><label for="pw">입장 비밀번호</label><input id="pw" type="password" maxlength="50" autocomplete="off" value="${esc(store.get('sky-pw') || '')}"></div>` : ''}
     <form class="stack" id="joinForm"><div><label for="code">방 코드</label><div class="join"><input id="code" maxlength="5" autocomplete="off" value="${esc(code)}"><button class="${code ? 'main' : ''}">들어가기</button></div></div></form>
     <button id="make" class="${code ? '' : 'main'}">새 방 만들기</button>
-    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 19</p></main>`;
+    <button class="link" onclick="help.showModal()">게임 방법</button><p class="soft" style="text-align:center;font-size:14px">버전 20</p></main>`;
   const enter = async (url, extra) => {
     const name = $('#name').value.trim();
     if (!name) { toast('닉네임을 적어주세요.'); return $('#name').focus(); }
@@ -361,7 +361,7 @@ function table() {
     <div class="clock"><i class="${mine ? 'tick' : ''}"></i></div>
     <div class="hand">${hand.map((t) => tile(t, `data-t="${t}" aria-pressed="${picked.has(t)}"`)).join('')}</div>
     <p class="hint" id="hint"></p>
-    <div class="acts"><button id="pass" ${mine && T ? '' : 'disabled'}>패스</button><button class="main" id="play">내기</button></div></section></main>`;
+    <div class="acts"><button class="main" id="play">내기</button><button id="pass" ${mine && T ? '' : 'disabled'}>패스</button></div></section></main>`;
   document.querySelectorAll('[data-t]').forEach((b) => (b.onclick = () => {
     const t = +b.dataset.t;
     picked.has(t) ? picked.delete(t) : picked.add(t);
